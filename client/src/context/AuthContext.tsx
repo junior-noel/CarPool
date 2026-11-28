@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -11,6 +12,7 @@ import {
   AuthContext,
   type AuthenticatedUser,
 } from './Auth-Context'
+
 // Response structure returned by GET /auth/profile.
 interface ProfileResponse {
   message: string
@@ -23,7 +25,11 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthenticatedUser | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+
+  // Only show the loading state when a saved session exists.
+  const [isLoading, setIsLoading] = useState(
+    () => Boolean(localStorage.getItem('token')),
+  )
 
   // Retrieve the current user's profile from the backend.
   const refreshProfile = useCallback(async () => {
@@ -40,18 +46,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // Check the saved session when the application starts.
   useEffect(() => {
+    const token = localStorage.getItem('token')
+
+    // No token means there is no existing session to restore.
+    if (!token) return
+
     let isMounted = true
 
     const initializeAuth = async () => {
-      const token = localStorage.getItem('token')
-
-      if (!token) {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-        return
-      }
-
       try {
         const response = await api.get<ProfileResponse>('/auth/profile')
 
@@ -59,7 +61,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setUser(response.data.user)
         }
       } catch (error) {
-        // Only clear the token when the backend rejects it.
+        // Only remove the token when the backend rejects it.
         if (
           typeof error === 'object' &&
           error !== null &&
