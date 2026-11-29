@@ -15,7 +15,7 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-border bg-surface p-6">
+    <div className="mx-auto max-w-md rounded-xl border border-border bg-foreground p-6">
       <h1 className="text-3xl font-bold text-foreground">CarPool</h1>
       <p className="mt-2 text-muted">Share rides, split costs.</p>
       <p className={`mt-4 ${connectionError ? 'text-red-600' : 'text-muted'}`} role="status">
