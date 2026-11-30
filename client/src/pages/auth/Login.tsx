@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -43,6 +42,36 @@ function getLoginError(error: unknown): string {
   return 'Something went wrong while logging you in. Please try again.'
 }
 
+/**
+ * CarPool logo mark (location pin with two shared-ride dots).
+ * Purely presentational. The tile and cut-out colours are passed in so
+ * the same mark works on both the brand panel and the form side.
+ */
+function BrandMark({
+  tile,
+  cutout,
+  className,
+}: {
+  tile: string
+  cutout: string
+  className?: string
+}) {
+  return (
+    <span
+      className={`inline-flex items-center justify-center rounded-2xl ${tile} ${className ?? ''}`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 64 64" className="size-[72%]">
+        <path
+          d="M32 54C32 54 17 41.5 17 28a15 15 0 1 1 30 0C47 41.5 32 54 32 54Z"
+          fill="currentColor"
+        />
+        <circle cx="27.5" cy="27" r="6" className={cutout} />
+        <circle cx="36.5" cy="27" r="6" className="fill-accent" />
+      </svg>
+    </span>
+  )
+}
+
 export default function Login() {
   const navigate = useNavigate()
 
@@ -85,7 +114,28 @@ export default function Login() {
         className="flex min-h-[calc(100dvh-9rem)] items-center justify-center"
         role="status"
       >
-        <span className="text-sm font-medium text-muted">
+        <span className="inline-flex items-center gap-3 text-sm font-medium text-muted">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-5 animate-spin text-primary"
+            fill="none"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              strokeOpacity=".25"
+              strokeWidth="3"
+            />
+            <path
+              d="M21 12a9 9 0 0 0-9-9"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </svg>
           Checking your session…
         </span>
       </div>
@@ -152,140 +202,119 @@ export default function Login() {
   }
 
   return (
-    <section className="mx-auto grid min-h-[calc(100dvh-9rem)] w-full max-w-6xl items-center gap-10 py-8 lg:grid-cols-[1fr_0.9fr] lg:gap-16 lg:py-12">
+    <section className="mx-auto flex min-h-[calc(100dvh-9rem)] w-full max-w-5xl items-center py-6 lg:py-10">
+      <div className="animate-fade-up grid w-full overflow-hidden rounded-3xl border border-border bg-surface shadow-card lg:grid-cols-[1.05fr_1fr]">
 
-      {/* Desktop introduction */}
-      <div className="hidden lg:block">
-        <div className="mb-8 inline-flex items-center gap-3">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-pop">
+        {/* ---------- Brand panel (desktop only) ---------- */}
+        <aside
+          aria-hidden="true"
+          className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground lg:flex xl:p-12"
+        >
+          {/* Decorative rings */}
+          <span className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border border-primary-foreground/15" />
+          <span className="pointer-events-none absolute -right-10 -top-10 size-44 rounded-full border border-primary-foreground/15" />
+          <span className="pointer-events-none absolute -bottom-28 -left-20 size-80 rounded-full border border-primary-foreground/10" />
+
+          <div className="relative flex items-center gap-3">
+            <BrandMark
+              tile="bg-primary-foreground text-primary"
+              cutout="fill-primary-foreground"
+              className="size-11"
+            />
+            <span className="text-2xl font-extrabold tracking-tight">
+              CarPool
+            </span>
+          </div>
+
+          <div className="relative my-10">
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] opacity-80">
+              Your journey starts here
+            </p>
+
+            <p className="max-w-sm text-4xl font-extrabold leading-[1.1] tracking-tight xl:text-5xl">
+              Better trips happen together.
+            </p>
+
+            <p className="mt-5 max-w-sm text-base leading-7 opacity-80">
+              Get back on the road with CarPool. Sign in to connect with your
+              ride-sharing community.
+            </p>
+
+            {/* Route illustration */}
             <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
+              viewBox="0 0 400 190"
               fill="none"
-              className="size-7"
+              className="mt-8 w-full max-w-sm"
             >
               <path
-                d="M5 15.5 6.6 9.8A2.5 2.5 0 0 1 9 8h6a2.5 2.5 0 0 1 2.4 1.8l1.6 5.7M4 15.5h16v3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-3ZM7 15.5h.01M17 15.5h.01M7 8l1-2h8l1 2"
+                d="M30 150C110 150 110 50 190 50S290 140 365 40"
                 stroke="currentColor"
-                strokeWidth="1.7"
+                strokeOpacity=".55"
+                strokeWidth="3"
                 strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeDasharray="2 10"
               />
-            </svg>
-          </span>
-
-          <span className="text-2xl font-extrabold tracking-tight text-foreground">
-            CarPool
-          </span>
-        </div>
-
-        <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-primary">
-          Your journey starts here
-        </p>
-
-        <h1 className="max-w-xl text-5xl font-extrabold leading-[1.12] tracking-tight text-foreground xl:text-6xl">
-          Better trips happen <span className="text-primary">together.</span>
-        </h1>
-
-        <p className="mt-6 max-w-lg text-lg leading-8 text-muted">
-          Get back on the road with CarPool. Sign in to connect with your
-          ride-sharing community.
-        </p>
-
-        {/* Highlight some of the benefits of using the CarPool platform. */}
-        <div className="mt-10 grid max-w-lg grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-border bg-surface p-4">
-            <span className="mb-3 flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="size-5"
-              >
-                <path
-                  d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="m9 12 2 2 4-4"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-
-            <p className="font-bold text-foreground">Ride with confidence</p>
-            <p className="mt-1 text-sm text-muted">
-              A community built around shared journeys.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-surface p-4">
-            <span className="mb-3 flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="size-5"
-              >
-                <path
-                  d="M4 16.5 8.5 12l3 3L20 6.5M14 6.5h6v6"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-
-            <p className="font-bold text-foreground">Make every trip count</p>
-            <p className="mt-1 text-sm text-muted">
-              Share the journey and the cost.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Login form */}
-      <div className="mx-auto w-full max-w-md">
-
-        {/* Mobile branding: shown only when the desktop introduction is hidden. */}
-        <div className="mb-8 text-center lg:hidden">
-          <div className="mb-4 inline-flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-pop">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              className="size-8"
-            >
-              <path
-                d="M5 15.5 6.6 9.8A2.5 2.5 0 0 1 9 8h6a2.5 2.5 0 0 1 2.4 1.8l1.6 5.7M4 15.5h16v3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-3ZM7 15.5h.01M17 15.5h.01M7 8l1-2h8l1 2"
+              <circle cx="30" cy="150" r="9" fill="currentColor" />
+              <circle
+                cx="30"
+                cy="150"
+                r="18"
                 stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeOpacity=".3"
+                strokeWidth="2"
+              />
+              <circle cx="190" cy="50" r="6" fill="currentColor" opacity=".6" />
+              <circle cx="365" cy="40" r="9" className="fill-accent" />
+              <circle
+                cx="365"
+                cy="40"
+                r="18"
+                className="stroke-accent"
+                strokeOpacity=".5"
+                strokeWidth="2"
               />
             </svg>
           </div>
 
-          <p className="text-xl font-extrabold tracking-tight text-foreground">
-            CarPool
-          </p>
-        </div>
+          <ul className="relative grid gap-3 sm:grid-cols-2">
+            <li className="rounded-2xl bg-primary-foreground/10 p-4">
+              <p className="text-sm font-bold">Ride with confidence</p>
+              <p className="mt-1 text-xs leading-5 opacity-80">
+                A community built around shared journeys.
+              </p>
+            </li>
+            <li className="rounded-2xl bg-primary-foreground/10 p-4">
+              <p className="text-sm font-bold">Make every trip count</p>
+              <p className="mt-1 text-xs leading-5 opacity-80">
+                Share the journey and the cost.
+              </p>
+            </li>
+          </ul>
+        </aside>
 
-        <div className="rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-9">
+        {/* ---------- Form side ---------- */}
+        <div className="flex flex-col justify-center p-6 sm:p-10 xl:p-14">
+
+          {/* Mobile branding: shown only when the brand panel is hidden. */}
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <BrandMark
+              tile="bg-primary text-primary-foreground"
+              cutout="fill-primary"
+              className="size-11"
+            />
+            <span className="text-xl font-extrabold tracking-tight text-foreground">
+              CarPool
+            </span>
+          </div>
+
           <div className="mb-8">
-            <p className="mb-2 text-sm font-bold uppercase tracking-[0.14em] text-primary">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
               Welcome back
             </p>
 
-            <h2 className="text-3xl font-extrabold tracking-tight text-foreground">
+            <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
               Log in to CarPool
-            </h2>
+            </h1>
 
             <p className="mt-2 text-sm leading-6 text-muted">
               Enter your account details to continue your journey.
@@ -304,36 +333,95 @@ export default function Login() {
                   Email address
                 </label>
 
-                <input
-                  id="login-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  className="input min-h-12"
-                  aria-invalid={Boolean(errorMessage)}
-                  aria-describedby={
-                    errorMessage ? 'login-error' : undefined
-                  }
-                />
+                <div className="relative">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted"
+                  >
+                    <rect
+                      x="3"
+                      y="5"
+                      width="18"
+                      height="14"
+                      rx="3"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                    />
+                    <path
+                      d="m4 8 8 5.5L20 8"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+
+                  <input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="you@example.com"
+                    className="input min-h-12 pl-11"
+                    aria-invalid={Boolean(errorMessage)}
+                    aria-describedby={
+                      errorMessage ? 'login-error' : undefined
+                    }
+                  />
+                </div>
               </div>
 
               {/* Password field with a visibility toggle. */}
               <div>
-                <label
-                  htmlFor="login-password"
-                  className="mb-2 block text-sm font-semibold text-foreground"
-                >
-                  Password
-                </label>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <label
+                    htmlFor="login-password"
+                    className="block text-sm font-semibold text-foreground"
+                  >
+                    Password
+                  </label>
+
+                  {/* Give users a route to request a password-reset OTP. */}
+                  <Link
+                    to="/forgot-password"
+                    className="rounded text-sm font-semibold text-primary hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
 
                 <div className="relative">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted"
+                  >
+                    <rect
+                      x="4.5"
+                      y="10.5"
+                      width="15"
+                      height="10"
+                      rx="3"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                    />
+                    <path
+                      d="M8 10.5V8a4 4 0 0 1 8 0v2.5"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+
                   <input
                     id="login-password"
                     name="password"
@@ -344,7 +432,7 @@ export default function Login() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="Enter your password"
-                    className="input min-h-12 pr-20"
+                    className="input min-h-12 pl-11 pr-12"
                     aria-invalid={Boolean(errorMessage)}
                     aria-describedby={
                       errorMessage ? 'login-error' : undefined
@@ -357,24 +445,49 @@ export default function Login() {
                     onClick={() =>
                       setShowPassword((visible) => !visible)
                     }
-                    className="absolute inset-y-0 right-3 my-auto min-h-10 rounded-lg px-2 text-xs font-bold text-muted hover:text-foreground"
+                    className="absolute right-1.5 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
                     aria-label={
                       showPassword ? 'Hide password' : 'Show password'
                     }
-                    aria-pressed={showPassword}
                   >
-                    {showPassword ? 'Hide' : 'Show'}
+                    {showPassword ? (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        className="size-5"
+                      >
+                        <path
+                          d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinejoin="round"
+                        />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="2.8"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                        />
+                      </svg>
+                    ) : (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        className="size-5"
+                      >
+                        <path
+                          d="M4 4l16 16M10.6 6.2A9.6 9.6 0 0 1 12 6c5.5 0 9 6 9 6a15 15 0 0 1-3 3.7M6.4 7.8A15 15 0 0 0 3 12s3.5 6 9 6c1.4 0 2.7-.4 3.8-.9"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
                   </button>
-                </div>
-
-                {/* Give users a route to request a password-reset OTP. */}
-                <div className="mt-2 flex justify-end">
-                  <Link
-                    to="/forgot-password"
-                    className="text-sm font-semibold text-primary hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
                 </div>
               </div>
             </div>
@@ -385,9 +498,29 @@ export default function Login() {
                 id="login-error"
                 role="alert"
                 aria-live="assertive"
-                className="mt-5 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-6 text-danger"
+                className="mt-5 flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm leading-6 text-danger"
               >
-                {errorMessage}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="mt-0.5 size-5 shrink-0"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                  />
+                  <path
+                    d="M12 7.5v5.5M12 16.2h.01"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span>{errorMessage}</span>
               </div>
             )}
 
@@ -445,17 +578,22 @@ export default function Login() {
                 </>
               )}
             </button>
+            <p className="mt-6 text-center text-sm text-muted">
+  New to CarPool?{' '}
+  <Link
+    to="/register"
+    className="rounded font-semibold text-primary hover:underline"
+  >
+    Create an account
+  </Link>
+</p>
           </form>
 
-          <p className="mt-6 text-center text-xs leading-5 text-muted">
+          <p className="mt-8 text-center text-xs leading-5 text-muted">
             By continuing, you agree to use CarPool responsibly and respect
             everyone sharing the road.
           </p>
         </div>
-
-        <p className="mt-6 text-center text-xs text-muted">
-          A smoother way to get where you are going.
-        </p>
       </div>
     </section>
   )
