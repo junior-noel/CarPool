@@ -85,7 +85,7 @@ export default function DashboardSidebar({
                 {item.icon}
               </span>
 
-              {item.label}
+             {item.label}
             </NavLink>
           ))}
         </nav>

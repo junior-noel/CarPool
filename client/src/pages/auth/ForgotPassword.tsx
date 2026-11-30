@@ -61,27 +61,28 @@ const ForgotPassword = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f7f9fc] px-5 py-12">
+    <div className=" flex items-center justify-center bg-[#f7f9fc] px-5 py-12">
       <div className="w-full max-w-md">
 
-        {/* Brand */}
-        <Link to="/" className="flex items-center justify-center gap-3 mb-10">
+  
+
+        {/* Form card */}
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-9 ">
+          
+               {/* Brand */}
+        <Link to="/" className="flex items-center justify-center gap-3 mb-4 ml-8">
           <div className="w-11 h-11 rounded-xl bg-[#102c3b] flex items-center justify-center text-[#f3a712] font-bold text-xl">
             C
           </div>
           <span className="text-2xl font-bold text-[#102c3b]">
             CarPool
           </span>
-        </Link>
-
-        {/* Form card */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-7 sm:p-9">
-
-          <div className="w-16 h-16 rounded-2xl bg-[#fff6df] flex items-center justify-center text-3xl mx-auto mb-6">
+          <div className="w-13 h-13 rounded-2xl bg-[#fff6df] flex items-center justify-center text-3xl mx-auto mb-6 mt-6">
             🔐
           </div>
+        </Link>
 
-          <div className="text-center mb-8">
+          <div className=" mb-8">
             <p className="text-sm font-semibold tracking-widest text-[#d18b00] mb-3">
               ACCOUNT RECOVERY
             </p>
@@ -90,8 +91,8 @@ const ForgotPassword = () => {
               Forgot your password?
             </h1>
 
-            <p className="text-gray-500 leading-6">
-              No worries. Enter the email address associated with your
+            <p className="text-gray-500 leading-6 text-sm">
+             Enter the email address associated with your
               CarPool account and we'll send you a password-reset code.
             </p>
           </div>

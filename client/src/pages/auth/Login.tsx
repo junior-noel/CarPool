@@ -202,7 +202,7 @@ export default function Login() {
   }
 
   return (
-    <section className="mx-auto flex min-h-[calc(100dvh-9rem)] w-full max-w-5xl items-center py-6 lg:py-10">
+    <section className="mx-auto flex min-h-[calc(100dvh-9rem)] w-full max-w-5xl items-center px-4 py-6 lg:py-10">
       <div className="animate-fade-up grid w-full overflow-hidden rounded-3xl border border-border bg-surface shadow-card lg:grid-cols-[1.05fr_1fr]">
 
         {/* ---------- Brand panel (desktop only) ---------- */}

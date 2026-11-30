@@ -159,13 +159,10 @@ export default function ResetPassword() {
               Reset your password
             </h1>
 
-            <p className="mt-3 text-sm leading-6 text-muted">
-              Enter the reset code sent to your email and choose a new password.
+            <p className="mt-3 text-sm leading- text-muted">
+              Enter the reset code sent to <span className="mt-2 text-sm font-semibold text-primary">{email} </span> and choose a new password.
             </p>
 
-            <p className="mt-2 break-all text-sm font-semibold text-foreground">
-              {email}
-            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -233,10 +230,10 @@ export default function ResetPassword() {
                 </button>
               </div>
 
-              <p className="mt-2 text-xs leading-5 text-muted">
+              {/* <p className="mt-2 text-xs leading-5 text-muted">
                 Use 8–128 characters with uppercase and lowercase letters,
                 a number, and a special character.
-              </p>
+              </p> */}
             </div>
 
             <div>

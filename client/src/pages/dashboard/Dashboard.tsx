@@ -21,7 +21,7 @@ export default function Dashboard() {
       description: 'Manage and monitor CarPool platform activities.',
     },
     driver: {
-      heading: 'Welcome back, driver!',
+      heading: 'Welcome back, driver!', 
       description: 'Manage your vehicles, publish rides and keep track of bookings.',
     },
     user: {
@@ -92,7 +92,7 @@ export default function Dashboard() {
       {/* Welcome section */}
       <section>
         <p className="text-sm font-medium text-primary">
-          CARPOOL WORKSPACE
+          CARPOOl WORKSPACE
         </p>
 
         <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
@@ -108,7 +108,7 @@ export default function Dashboard() {
       <section className="card">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <p className="text-sm text-muted">Your account</p>
+            <p className="text-sm text-muted ">Your account</p>
 
             <p className="mt-1 break-all text-base font-semibold text-foreground">
               {user?.email}
