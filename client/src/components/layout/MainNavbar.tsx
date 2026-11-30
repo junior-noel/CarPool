@@ -1,8 +1,39 @@
-
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 
 import { useAuth } from '../../hooks/useAuth'
+
+/**
+ * CarPool logo mark (location pin with two shared-ride dots).
+ * Purely presentational.
+ */
+function BrandMark({ className }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground ${className ?? ''}`}
+    >
+      <svg aria-hidden="true" viewBox="0 0 64 64" className="size-[72%]">
+        <path
+          d="M32 54C32 54 17 41.5 17 28a15 15 0 1 1 30 0C47 41.5 32 54 32 54Z"
+          fill="currentColor"
+        />
+        <circle cx="27.5" cy="27" r="6" className="fill-primary" />
+        <circle cx="36.5" cy="27" r="6" className="fill-accent" />
+      </svg>
+    </span>
+  )
+}
+
+/**
+ * Shared style for text links. NavLink tells us which page is active,
+ * so the current page is highlighted (and exposed as aria-current="page").
+ */
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `rounded-control px-3 py-2 text-sm font-semibold transition-colors ${
+    isActive
+      ? 'bg-primary-soft text-primary'
+      : 'text-muted hover:bg-surface-muted hover:text-foreground'
+  }`
 
 export default function MainNavbar() {
   const { user, isAuthenticated, logout } = useAuth()
@@ -22,22 +53,23 @@ export default function MainNavbar() {
   const avatarInitial = user?.email?.charAt(0).toUpperCase() ?? 'U'
 
   return (
-    <header className="sticky top-0 z-[60] border-b border-border bg-surface">
-      <nav className="mx-auto flex min-h-20 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-[60] border-b border-border bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+      <nav
+        aria-label="Main navigation"
+        className="mx-auto flex min-h-20 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
+      >
 
         {/* Brand always returns users to the public homepage. */}
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-3"
+          className="flex shrink-0 items-center gap-3 rounded-xl"
           aria-label="CarPool homepage"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-xl font-bold text-primary-foreground">
-            C
-          </span>
+          <BrandMark className="size-10" />
 
           <span>
-            <span className="block text-lg font-bold text-foreground">
-              CarPool
+            <span className="block text-lg font-extrabold leading-tight tracking-tight text-foreground">
+              Car<span className="text-primary">Pool</span>
             </span>
             <span className="hidden text-xs text-muted sm:block">
               Every journey, better together.
@@ -46,31 +78,35 @@ export default function MainNavbar() {
         </Link>
 
         {/* Main navigation and account controls. */}
-        <div className="flex items-center gap-4 sm:gap-7">
+        <div className="flex items-center gap-1 sm:gap-2">
 
-          <Link
+          {/* The logo already links home, so this is hidden on very small screens. */}
+          <NavLink
             to="/"
-            className="text-sm font-medium text-muted transition-colors hover:text-primary"
+            end
+            className={(state) =>
+              `hidden sm:inline-flex ${navLinkClass(state)}`
+            }
           >
             Home
-          </Link>
+          </NavLink>
 
           {isAuthenticated ? (
-            <div className="relative">
+            <div className="relative ml-1 sm:ml-2">
               {/* Native button keeps the profile control keyboard accessible. */}
               <button
                 type="button"
                 onClick={() => setIsProfileOpen((open) => !open)}
                 aria-expanded={isProfileOpen}
-                aria-haspopup="true"
-                className="flex items-center gap-2 rounded-full p-1.5 transition-colors hover:bg-surface-muted"
+                aria-label="Account menu"
+                className="flex items-center gap-2 rounded-full border border-border bg-surface p-1 pr-2.5 transition-colors hover:bg-surface-muted sm:pr-3"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary">
+                <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                   {avatarInitial}
                 </span>
 
                 <span className="hidden max-w-36 text-left sm:block">
-                  <span className="block truncate text-sm font-semibold text-foreground">
+                  <span className="block truncate text-sm font-semibold leading-tight text-foreground">
                     {user?.email}
                   </span>
                   <span className="block text-xs capitalize text-muted">
@@ -79,7 +115,7 @@ export default function MainNavbar() {
                 </span>
 
                 <svg
-                  className={`h-4 w-4 text-muted transition-transform ${
+                  className={`size-4 text-muted transition-transform ${
                     isProfileOpen ? 'rotate-180' : ''
                   }`}
                   viewBox="0 0 24 24"
@@ -99,33 +135,82 @@ export default function MainNavbar() {
                   <button
                     type="button"
                     aria-label="Close account menu"
+                    tabIndex={-1}
                     onClick={() => setIsProfileOpen(false)}
                     className="fixed inset-0 z-40 cursor-default"
                   />
 
-                  <div
-                    role="menu"
-                    className="absolute right-0 z-50 mt-3 w-64 overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
-                  >
-                    <div className="border-b border-border px-4 py-4">
-                      <p className="text-xs text-muted">
-                        Signed in as
-                      </p>
-                      <p className="mt-1 truncate text-sm font-semibold text-foreground">
-                        {user?.email}
-                      </p>
-                      <p className="mt-1 text-xs capitalize text-primary">
-                        {user?.role} account
-                      </p>
+                  <div className="animate-fade-up absolute right-0 z-50 mt-3 w-72 overflow-hidden rounded-2xl border border-border bg-surface shadow-pop">
+                    <div className="flex items-center gap-3 border-b border-border bg-surface-muted px-4 py-4">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground"
+                      >
+                        {avatarInitial}
+                      </span>
+
+                      <div className="min-w-0">
+                        <p className="text-xs text-muted">
+                          Signed in as
+                        </p>
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {user?.email}
+                        </p>
+                        <p className="badge mt-1.5 capitalize">
+                          {user?.role} account
+                        </p>
+                      </div>
                     </div>
 
                     <div className="p-2">
                       <Link
                         to="/dashboard"
-                        role="menuitem"
                         onClick={() => setIsProfileOpen(false)}
-                        className="block rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-surface-muted"
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
                       >
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          className="size-5 text-muted"
+                        >
+                          <rect
+                            x="3.5"
+                            y="3.5"
+                            width="7"
+                            height="7"
+                            rx="2"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                          />
+                          <rect
+                            x="13.5"
+                            y="3.5"
+                            width="7"
+                            height="7"
+                            rx="2"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                          />
+                          <rect
+                            x="3.5"
+                            y="13.5"
+                            width="7"
+                            height="7"
+                            rx="2"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                          />
+                          <rect
+                            x="13.5"
+                            y="13.5"
+                            width="7"
+                            height="7"
+                            rx="2"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                          />
+                        </svg>
                         Dashboard
                       </Link>
 
@@ -133,10 +218,23 @@ export default function MainNavbar() {
                           their respective pages are implemented. */}
                       <button
                         type="button"
-                        role="menuitem"
                         onClick={handleLogout}
-                        className="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-danger transition-colors hover:bg-surface-muted"
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
                       >
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          className="size-5"
+                        >
+                          <path
+                            d="M15 4h2.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H15M10 16l4-4-4-4M14 12H4"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                         Sign out
                       </button>
                     </div>
@@ -146,16 +244,13 @@ export default function MainNavbar() {
             </div>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="text-sm font-medium text-muted transition-colors hover:text-primary"
-              >
+              <NavLink to="/login" className={navLinkClass}>
                 Login
-              </Link>
+              </NavLink>
 
               <Link
                 to="/register"
-                className="btn-primary px-4 py-2 text-sm"
+                className="btn-primary ml-1 px-4 py-2 text-sm shadow-pop sm:ml-2"
               >
                 Get started
               </Link>
