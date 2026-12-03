@@ -33,16 +33,18 @@ const ForgotPassword = () => {
       })
 
       setSuccessMessage(
-        response.message || 'If the account exists, a reset code will be sent to your email.',
+        response.message ||
+          'If the account exists, a reset code will be sent to your email.',
       )
 
-      // Give the user a moment to read the confirmation.
+      // Give the user time to read the confirmation before opening the reset page.
       setTimeout(() => {
         navigate('/reset-password', {
           state: { email: cleanedEmail },
         })
       }, 1500)
     } catch (error: unknown) {
+      // Display the backend's validation message when available.
       if (axios.isAxiosError(error)) {
         const backendMessage = error.response?.data?.message
 
@@ -61,57 +63,63 @@ const ForgotPassword = () => {
   }
 
   return (
-    <div className=" flex items-center justify-center bg-[#f7f9fc] px-5 py-12">
+    <div className="ambient-background flex min-h-screen items-center justify-center px-5 py-12">
       <div className="w-full max-w-md">
 
-  
+        {/* Main password recovery card */}
+        <div className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-9">
 
-        {/* Form card */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-9 ">
-          
-               {/* Brand */}
-        <Link to="/" className="flex items-center justify-center gap-3 mb-4 ml-8">
-          <div className="w-11 h-11 rounded-xl bg-[#102c3b] flex items-center justify-center text-[#f3a712] font-bold text-xl">
-            C
-          </div>
-          <span className="text-2xl font-bold text-[#102c3b]">
-            CarPool
-          </span>
-          <div className="w-13 h-13 rounded-2xl bg-[#fff6df] flex items-center justify-center text-3xl mx-auto mb-6 mt-6">
-            🔐
-          </div>
-        </Link>
+          {/* CarPool brand and password recovery illustration */}
+          <Link
+            to="/"
+            className="mb-8 flex flex-col items-center"
+          >
+            <div className="flex items-center justify-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-xl font-bold text-primary-foreground">
+                C
+              </div>
 
-          <div className=" mb-8">
-            <p className="text-sm font-semibold tracking-widest text-[#d18b00] mb-3">
+              <span className="text-2xl font-bold tracking-tight text-foreground">
+                CarPool
+              </span>
+            </div>
+
+            <div className="mt-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-soft text-3xl">
+              🔐
+            </div>
+          </Link>
+
+          {/* Page heading and recovery instructions */}
+          <div className="mb-8">
+            <p className="mb-3 text-sm font-semibold tracking-widest text-accent">
               ACCOUNT RECOVERY
             </p>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#102c3b] mb-3">
+            <h1 className="mb-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Forgot your password?
             </h1>
 
-            <p className="text-gray-500 leading-6 text-sm">
-             Enter the email address associated with your
+            <p className="text-sm leading-6 text-muted">
+              Enter the email address associated with your
               CarPool account and we'll send you a password-reset code.
             </p>
           </div>
 
-          {/* Error */}
+          {/* Error feedback uses semantic danger colours in both themes. */}
           {errorMessage && (
             <div
               role="alert"
-              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              className="mb-5 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
             >
               {errorMessage}
             </div>
           )}
 
-          {/* Success */}
+          {/* Success feedback uses semantic success colours in both themes. */}
           {successMessage && (
             <div
               role="status"
-              className="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+              className="mb-5 rounded-xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-success"
             >
               {successMessage}
             </div>
@@ -121,7 +129,7 @@ const ForgotPassword = () => {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-semibold text-gray-700 mb-2"
+                className="mb-2 block text-sm font-semibold text-foreground"
               >
                 Email address
               </label>
@@ -135,30 +143,32 @@ const ForgotPassword = () => {
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 disabled={isSubmitting}
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-gray-800 outline-none transition focus:border-[#d18b00] focus:ring-2 focus:ring-[#f3a712]/20 disabled:opacity-60"
+                className="input disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-[#f3a712] px-5 py-3.5 font-bold text-[#102c3b] transition hover:bg-[#e5a00f] disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn w-full bg-accent px-5 py-3.5 font-bold text-accent-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? 'Sending reset code...' : 'Send reset code'}
             </button>
           </form>
 
-          <div className="border-t border-gray-100 mt-7 pt-6 text-center">
+          {/* Return navigation to the login page */}
+          <div className="mt-7 border-t border-border pt-6 text-center">
             <Link
               to="/login"
-              className="text-sm font-semibold text-[#102c3b] hover:text-[#d18b00]"
+              className="text-sm font-semibold text-foreground transition-colors hover:text-primary"
             >
               ← Back to login
             </Link>
           </div>
         </div>
 
-        <p className="text-center text-xs text-gray-400 mt-7">
+        {/* Copyright information */}
+        <p className="mt-7 text-center text-xs text-muted">
           © {new Date().getFullYear()} CarPool. All rights reserved.
         </p>
       </div>

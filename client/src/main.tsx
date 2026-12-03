@@ -5,11 +5,14 @@ import './index.css'
 
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider } from './hooks/ThemeProvider'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AuthProvider>
-      <App />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </ThemeProvider>
   </StrictMode>,
 )

@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 
@@ -7,30 +6,25 @@ import DashboardSidebar from './DashboardSidebar'
 import DashboardHeader from './DashboardHeader'
 
 export default function DashboardLayout() {
-  // Controls the sidebar on smaller screens.
+  // This state controls the mobile drawer; desktop keeps the sidebar in the layout.
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   return (
     <div className="min-h-screen bg-background">
-      {/* The same main navigation is shared with the public website. */}
+      {/* The shared navbar preserves a consistent route back to the public homepage. */}
       <MainNavbar />
 
-      <div className="min-h-[calc(100vh-5rem)] lg:flex">
-
-        {/* Dashboard-specific navigation remains separate. */}
+      <div className="min-h-[calc(100dvh-5rem)] lg:flex lg:items-start">
         <DashboardSidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
         />
 
         <div className="min-w-0 flex-1">
-          {/* DashboardHeader now contains page-level information,
-              not another brand header or account menu. */}
-          <DashboardHeader
-            onMenuClick={() => setIsSidebarOpen(true)}
-          />
+          {/* Page-level dashboard heading stays separate from the global navbar. */}
+          <DashboardHeader onMenuClick={() => setIsSidebarOpen(true)} />
 
-          <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+          <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
             <Outlet />
           </main>
         </div>
