@@ -1,26 +1,125 @@
-import { useEffect, useState } from 'react'
-import { api } from '../services/api'
+
+import { ArrowRight, CheckCircle2, MoveRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+import HeroIllustration from '../components/home/HeroIllustration'
+
+const highlights = [
+  'Find journeys that match your plans',
+  'Share travel costs with fellow passengers',
+  'Connect with people heading your way',
+]
 
 export default function Home() {
-  const [serverMessage, setServerMessage] = useState('Connecting to server...')
-  const [connectionError, setConnectionError] = useState(false)
-
-  useEffect(() => {
-    api.get<string>('/')
-      .then(({ data }) => setServerMessage(data))
-      .catch(() => {
-        setConnectionError(true)
-        setServerMessage('Could not connect to the server.')
-      })
-  }, [])
-
   return (
-    <div className="mx-auto max-w-md rounded-xl border border-border bg-foreground p-6">
-      <h1 className="text-3xl font-bold text-foreground">CarPool</h1>
-      <p className="mt-2 text-muted">Share rides, split costs.</p>
-      <p className={`mt-4 ${connectionError ? 'text-red-600' : 'text-muted'}`} role="status">
-        Server: {serverMessage}
-      </p>
+    <div className="ambient-background overflow-hidden">
+      <section className="relative mx-auto grid min-h-[calc(100svh-5rem)] max-w-[1600px] items-center gap-9 px-4 py-9 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-2 lg:gap-8 lg:px-12 lg:py-10">
+        {/* Decorative background glow; hidden from assistive technology. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 top-10 size-80 rounded-full bg-primary/10 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-40 bottom-0 size-96 rounded-full bg-accent/10 blur-3xl"
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-2xl animate-fade-up">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-2 text-xs font-bold text-primary sm:mb-6 sm:text-sm">
+            <span className="size-2 rounded-full bg-primary" />
+            A smarter way to share your journey
+          </div>
+
+          {/* Explicit line breaks keep the main message balanced on desktop. */}
+          <h1 className="text-4xl font-extrabold leading-[1.12] tracking-[-0.045em] text-foreground sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.25rem]">
+            <span className="block whitespace-nowrap">Your journey is</span>
+            <span className="relative text-primary">
+            <span className="relative text-accent"> better</span>   together
+              <svg
+  aria-hidden="true"
+  viewBox="0 0 250 12"
+  className="absolute -bottom-3 left-0 w-full"
+  fill="none"
+>
+  <defs>
+    <linearGradient
+      id="headline-underline-gradient"
+      x1="0"
+      y1="0"
+      x2="250"
+      y2="0"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop offset="0%" stopColor="var(--primary)" />
+      <stop offset="55%" stopColor="var(--accent)" />
+      <stop offset="100%" stopColor="var(--accent)" />
+    </linearGradient>
+  </defs>
+
+  <path
+    d="M3 8C61 1 173 1 247 7"
+    stroke="url(#headline-underline-gradient)"
+    strokeWidth="5"
+    strokeLinecap="round"
+  />
+</svg>
+            </span>
+          </h1>
+
+          <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:mt-7 sm:text-lg sm:leading-8">
+            Find people heading your way, share the ride, and make every trip
+            more connected. With CarPool, getting there can be better together.
+          </p>
+
+          <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row">
+            <Link
+              to="/login"
+              className="btn-primary group min-h-13 justify-center px-6 text-base shadow-pop transition-transform duration-200 hover:-translate-y-1"
+            >
+              Find a ride
+              <ArrowRight
+                size={19}
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              />
+            </Link>
+
+            <Link
+              to="/register"
+              className="btn-outline group min-h-13 justify-center px-6 text-base transition-transform duration-200 hover:-translate-y-1"
+            >
+              Become a driver
+              <MoveRight
+                size={18}
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              />
+            </Link>
+          </div>
+
+          <ul className="mt-7 grid gap-2.5 sm:grid-cols-2 sm:gap-3">
+            {highlights.map((highlight) => (
+              <li
+                key={highlight}
+                className="flex items-start gap-2.5 text-sm leading-6 text-muted"
+              >
+                <CheckCircle2
+                  size={18}
+                  className="mt-0.5 shrink-0 text-success"
+                  aria-hidden="true"
+                />
+                {highlight}
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-6 text-sm font-medium text-muted">
+            Every journey, better together.
+          </p>
+        </div>
+
+        <div className="relative z-10 w-full animate-fade-up [animation-delay:180ms]">
+          <HeroIllustration />
+        </div>
+      </section>
     </div>
   )
 }
