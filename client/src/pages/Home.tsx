@@ -3,6 +3,8 @@ import { ArrowRight, CheckCircle2, MoveRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import HeroIllustration from '../components/home/HeroIllustration'
+import HowItWorks from '../components/HowItWorks'
+import WhyChooseCarPool from '../components/WhyChooseCarPool'
 
 const highlights = [
   'Find journeys that match your plans',
@@ -30,41 +32,47 @@ export default function Home() {
             A smarter way to share your journey
           </div>
 
-          {/* Explicit line breaks keep the main message balanced on desktop. */}
-          <h1 className="text-4xl font-extrabold leading-[1.12] tracking-[-0.045em] text-foreground sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.25rem]">
-            <span className="block whitespace-nowrap">Your journey is</span>
-            <span className="relative text-primary">
-            <span className="relative text-accent"> better</span>   together
-              <svg
-  aria-hidden="true"
-  viewBox="0 0 250 12"
-  className="absolute -bottom-3 left-0 w-full"
-  fill="none"
->
-  <defs>
-    <linearGradient
-      id="headline-underline-gradient"
-      x1="0"
-      y1="0"
-      x2="250"
-      y2="0"
-      gradientUnits="userSpaceOnUse"
-    >
-      <stop offset="0%" stopColor="var(--primary)" />
-      <stop offset="55%" stopColor="var(--accent)" />
-      <stop offset="100%" stopColor="var(--accent)" />
-    </linearGradient>
-  </defs>
+         
+{/* Main headline with a two-line layout and gradient underline. */}
+<h1 className="text-4xl font-extrabold leading-[1.12] tracking-[-0.045em] text-foreground sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.25rem]">
+  <span className="block whitespace-nowrap">Your journey is</span>
 
-  <path
-    d="M3 8C61 1 173 1 247 7"
-    stroke="url(#headline-underline-gradient)"
-    strokeWidth="5"
-    strokeLinecap="round"
-  />
-</svg>
-            </span>
-          </h1>
+  <span className="relative inline-block">
+    <span className="text-primary">better</span>
+    <span className="text-accent"> together</span>
+
+    {/* Decorative underline blends the brand's primary and accent colours. */}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 250 12"
+      className="absolute -bottom-3 left-0 w-full"
+      fill="none"
+    >
+      <defs>
+        <linearGradient
+          id="headline-underline-gradient"
+          x1="0"
+          y1="0"
+          x2="250"
+          y2="0"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="var(--primary)" />
+          <stop offset="55%" stopColor="var(--accent)" />
+          <stop offset="100%" stopColor="var(--accent)" />
+        </linearGradient>
+      </defs>
+
+      <path
+        d="M3 8C61 1 173 1 247 7"
+        stroke="url(#headline-underline-gradient)"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+    </svg>
+  </span>
+</h1>
+
 
           <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:mt-7 sm:text-lg sm:leading-8">
             Find people heading your way, share the ride, and make every trip
@@ -120,6 +128,10 @@ export default function Home() {
           <HeroIllustration />
         </div>
       </section>
+      
+        <HowItWorks />
+        <WhyChooseCarPool />
+
     </div>
   )
 }
