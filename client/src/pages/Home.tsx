@@ -1,10 +1,17 @@
 
-import { ArrowRight, CheckCircle2, MoveRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { CheckCircle2, MoveRight } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import HeroIllustration from '../components/home/HeroIllustration'
 import HowItWorks from '../components/HowItWorks'
 import WhyChooseCarPool from '../components/WhyChooseCarPool'
+import RideSearchForm from '../components/RideSearchForm'
+import RideSearchSummary from '../components/RideSearchSummary'
+import {
+  hasRideSearch,
+  parseRideSearchParams,
+} from '../utils/rideSearchParams'
 
 const highlights = [
   'Find journeys that match your plans',
@@ -13,6 +20,30 @@ const highlights = [
 ]
 
 export default function Home() {
+  const [searchParams] = useSearchParams()
+  const showResults = hasRideSearch(parseRideSearchParams(searchParams))
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
+  const revealRequested = useRef(false)
+
+  // A submit only flags the request; the effect below runs once the URL change
+  // has rendered, so the results section is guaranteed to exist.
+  function revealResults() {
+    revealRequested.current = true
+  }
+
+  useEffect(() => {
+    if (!revealRequested.current || !showResults) return
+    revealRequested.current = false
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    document.getElementById('ride-results')?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    })
+    resultsHeadingRef.current?.focus({ preventScroll: true })
+  }, [searchParams, showResults])
+
   return (
     <div className="ambient-background overflow-hidden">
       <section className="relative mx-auto grid min-h-[calc(100svh-5rem)] max-w-[1600px] items-center gap-9 px-4 py-9 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-2 lg:gap-8 lg:px-12 lg:py-10">
@@ -79,25 +110,16 @@ export default function Home() {
             more connected. With CarPool, getting there can be better together.
           </p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row">
-            <Link
-              to="/login"
-              className="btn-primary group min-h-13 justify-center px-6 text-base shadow-pop transition-transform duration-200 hover:-translate-y-1"
-            >
-              Find a ride
-              <ArrowRight
-                size={19}
-                className="transition-transform duration-200 group-hover:translate-x-1"
-              />
-            </Link>
+          <RideSearchForm onSearch={revealResults} />
 
+          <div className="mt-4">
             <Link
               to="/register"
-              className="btn-outline group min-h-13 justify-center px-6 text-base transition-transform duration-200 hover:-translate-y-1"
+              className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
             >
-              Become a driver
+              Offering a ride? Become a driver
               <MoveRight
-                size={18}
+                size={16}
                 className="transition-transform duration-200 group-hover:translate-x-1"
               />
             </Link>
@@ -119,16 +141,15 @@ export default function Home() {
             ))}
           </ul>
 
-          <p className="mt-6 text-sm font-medium text-muted">
-            Every journey, better together.
-          </p>
         </div>
 
         <div className="relative z-10 w-full animate-fade-up [animation-delay:180ms]">
           <HeroIllustration />
         </div>
       </section>
-      
+
+      {showResults && <RideSearchSummary ref={resultsHeadingRef} />}
+
         <HowItWorks />
         <WhyChooseCarPool />
 

@@ -24,6 +24,11 @@ import {
   RideRequestStatus,
 } from '../ride-request/ride-request.entity.js';
 import {
+  ACCENT_TRANSLATE_FROM,
+  ACCENT_TRANSLATE_TO,
+  foldAccents,
+} from '../common/search/accent-fold.util.js';
+import {
   departureTimestampMs,
   resolveAppTimezone,
 } from '../common/time/time.util.js';
@@ -124,6 +129,11 @@ export class RidesService {
   private escapeLikeSubstring(value: string): string {
     return value.replace(/[!%_\\]/g, '!$&');
   }
+
+  // Build a substring pattern that ignores accents; ILIKE handles case.
+  private buildSearchPattern(value: string): string {
+    return `%${this.escapeLikeSubstring(foldAccents(value.trim()))}%`;
+  }
   //Takes a SearchRidesDto (validated input from the controller) and returns a paginated SearchRidesResult.
   // Search scheduled future rides and return only public ride, driver, and vehicle fields.
   async search(query: SearchRidesDto): Promise<SearchRidesResult> {
@@ -159,18 +169,24 @@ export class RidesService {
         { localDate: localNow.date, localTime: localNow.time },
       );
 
+    const accentParameters = {
+      accentFrom: ACCENT_TRANSLATE_FROM,
+      accentTo: ACCENT_TRANSLATE_TO,
+    };
+
     if (query.origin !== undefined) {
-      const pattern = `%${this.escapeLikeSubstring(query.origin.trim())}%`;
-      rideQuery.andWhere("BTRIM(ride.origin) ILIKE :originPattern ESCAPE '!'", {
-        originPattern: pattern,
-      });
+      const pattern = this.buildSearchPattern(query.origin);
+      rideQuery.andWhere(
+        "translate(BTRIM(ride.origin), :accentFrom, :accentTo) ILIKE :originPattern ESCAPE '!'",
+        { originPattern: pattern, ...accentParameters },
+      );
     }
 
     if (query.destination !== undefined) {
-      const pattern = `%${this.escapeLikeSubstring(query.destination.trim())}%`;
+      const pattern = this.buildSearchPattern(query.destination);
       rideQuery.andWhere(
-        "BTRIM(ride.destination) ILIKE :destinationPattern ESCAPE '!'",
-        { destinationPattern: pattern },
+        "translate(BTRIM(ride.destination), :accentFrom, :accentTo) ILIKE :destinationPattern ESCAPE '!'",
+        { destinationPattern: pattern, ...accentParameters },
       );
     }
 

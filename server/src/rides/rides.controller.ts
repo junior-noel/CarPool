@@ -15,13 +15,18 @@ import { CreateRideDto } from './dto/create-ride-dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { DriverGuard } from '../auth/guards/driver.guard.js';
 import type { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface.js';
-import {ApiBearerAuth,ApiBadRequestResponse, ApiCreatedResponse, ApiOkResponse,ApiOperation,ApiParam,  ApiQuery, ApiTags,} from '@nestjs/swagger';
+import {ApiBearerAuth,ApiBadRequestResponse, ApiCreatedResponse, ApiOkResponse,ApiOperation,ApiParam,  ApiQuery, ApiTags, ApiTooManyRequestsResponse,} from '@nestjs/swagger';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { Ride } from './ride.entity.js';
 import { SearchRidesDto } from './dto/search-rides.dto.js';
 import { UpdateRideDto } from './dto/update-ride-dto.js';
 
+// Public search is limited per client IP so anonymous traffic cannot overload the database.
+export const PUBLIC_SEARCH_RATE_LIMIT = { limit: 60, ttl: 60 * 1000 };
+
+// ApiBearerAuth is applied per route (not on the class) so Swagger does not
+// show the public search endpoint as requiring a token.
 @ApiTags('Rides')
-@ApiBearerAuth('JWT-auth')
 @Controller('rides')
 export class RidesController {
   constructor(private readonly ridesService: RidesService) {}
@@ -99,10 +104,16 @@ export class RidesController {
   @ApiBadRequestResponse({
     description: 'One or more search query parameters are invalid.',
   })
-    
-  @UseGuards(JwtAuthGuard)
+  @ApiTooManyRequestsResponse({
+    description: 'The client IP exceeded the public search request limit.',
+  })
+  // Public on purpose: visitors can discover rides without an account.
+  // Only this read-only route is public; creating, updating and cancelling
+  // rides still require JwtAuthGuard and DriverGuard. The throttle replaces
+  // authentication as the abuse control.
+  @Throttle({ default: PUBLIC_SEARCH_RATE_LIMIT })
+  @UseGuards(ThrottlerGuard)
   @Get('search')
-  // Any authenticated user may search; no application-role guard is required.
   searchRides(@Query() query: SearchRidesDto) {
     return this.ridesService.search(query);
   }
@@ -117,6 +128,7 @@ export class RidesController {
     type: Ride,
   })
   // Only authenticated users with the driver rolecan create a ride.
+  @ApiBearerAuth('JWT-auth')
   @UseGuards(JwtAuthGuard, DriverGuard)
   @Post()
   createRide(
@@ -138,6 +150,7 @@ export class RidesController {
   })
   @ApiParam({ name: 'id', description: 'ID of the ride to update' })
   @ApiOkResponse({ description: 'Ride updated successfully', type: Ride })
+  @ApiBearerAuth('JWT-auth')
   @UseGuards(JwtAuthGuard, DriverGuard)
   @Patch(':id')
   updateRide(
@@ -160,6 +173,7 @@ export class RidesController {
   })
   @ApiParam({ name: 'id', description: 'ID of the ride to cancel' })
   @ApiOkResponse({ description: 'Ride cancelled successfully', type: Ride })
+  @ApiBearerAuth('JWT-auth')
   @UseGuards(JwtAuthGuard, DriverGuard)
   @Post(':id/cancel')
   cancelRide(

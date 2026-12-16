@@ -45,7 +45,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur supports-backdrop-filter:bg-surface/80">
       <nav
         aria-label="Main navigation"
         className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8"
