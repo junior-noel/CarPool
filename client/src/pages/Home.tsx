@@ -7,7 +7,7 @@ import HeroIllustration from '../components/home/HeroIllustration'
 import HowItWorks from '../components/HowItWorks'
 import WhyChooseCarPool from '../components/WhyChooseCarPool'
 import RideSearchForm from '../components/RideSearchForm'
-import RideSearchSummary from '../components/RideSearchSummary'
+import RideSearchSummary from '../components/rides/RideSearchSummary'
 import {
   hasRideSearch,
   parseRideSearchParams,

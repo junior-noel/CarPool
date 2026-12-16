@@ -209,8 +209,9 @@ export class RidesService {
 
     const total = await rideQuery.getCount();
     const rows = await rideQuery
-      .skip((page - 1) * limit)
-      .take(limit)
+      // offset/limit (not skip/take): skip/take are ignored by getRawMany().
+      .offset((page - 1) * limit)
+      .limit(limit)
       .getRawMany<SearchRideRow>();
 
     return {
