@@ -9,7 +9,7 @@ import { Ride, RideStatus } from '../rides/ride.entity.js';import {
   BadRequestException,
 } from '@nestjs/common';import { UserService } from '../users/user.service.js';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto.js';
-import { In, Repository } from 'typeorm';
+import { In, QueryFailedError, Repository } from 'typeorm';
 @Injectable()
 export class VehicleService {
   constructor(
@@ -23,6 +23,23 @@ export class VehicleService {
       private readonly userService: UserService,
   ) {}
 
+  // PostgreSQL reports a unique-constraint violation with error code 23505.
+  private isUniqueViolation(error: unknown): boolean {
+    return (
+      error instanceof QueryFailedError &&
+      (error as QueryFailedError & { driverError?: { code?: string } })
+        .driverError?.code === '23505'
+    );
+  }
+
+  // Lists the authenticated driver's own vehicles, newest first.
+  async findMine(userId: string): Promise<Vehicle[]> {
+    return this.vehicleRepository.find({
+      where: { owner: { id: userId } },
+      order: { createdAt: 'DESC', id: 'ASC' },
+    });
+  }
+
   // Creates a new vehicle belonging to the authenticated user.
   async create(
     CreateVehicleDto: CreateVehicleDto,
@@ -35,11 +52,27 @@ export class VehicleService {
           throw new NotFoundException('User not found');
       }
 
+    const existingVehicle = await this.vehicleRepository.findOne({
+      where: { licensePlate: CreateVehicleDto.licensePlate },
+    });
+    if (existingVehicle) {
+      throw new ConflictException('This license plate is already registered');
+    }
+
     const vehicle = this.vehicleRepository.create({
       ...CreateVehicleDto, owner
     });
 
-      const savedVehicle = await this.vehicleRepository.save(vehicle);
+      let savedVehicle: Vehicle;
+      try {
+        savedVehicle = await this.vehicleRepository.save(vehicle);
+      } catch (error) {
+        // Two requests can pass the check above together; the database still rejects the second.
+        if (this.isUniqueViolation(error)) {
+          throw new ConflictException('This license plate is already registered');
+        }
+        throw error;
+      }
       const { owner: _, ...vehicleWithoutOwner } = savedVehicle;
       return vehicleWithoutOwner;
   }
@@ -109,7 +142,15 @@ if (Object.keys(updateVehicleDto).length === 0) {
   Object.assign(vehicle, updateVehicleDto);
 
   // Save the modified vehicle in the database.
-  const updatedVehicle = await this.vehicleRepository.save(vehicle);
+  let updatedVehicle: Vehicle;
+  try {
+    updatedVehicle = await this.vehicleRepository.save(vehicle);
+  } catch (error) {
+    if (this.isUniqueViolation(error)) {
+      throw new ConflictException('This license plate is already registered');
+    }
+    throw error;
+  }
 
   // Exclude the owner relationship from the response.
   const { owner: _, ...vehicleWithoutOwner } = updatedVehicle;

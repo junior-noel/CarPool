@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Param,
   Patch,
   Post,
@@ -29,6 +30,17 @@ import { Vehicle } from './vehicle.entity.js';
 @Controller('vehicles')
 export class VehicleController {
   constructor(private readonly vehicleService: VehicleService) {}
+
+  @ApiOperation({
+    summary: 'List my vehicles',
+    description: 'Returns the vehicles owned by the authenticated driver, newest first.',
+  })
+  @ApiOkResponse({ description: 'The driver\'s vehicles', type: [Vehicle] })
+  @UseGuards(JwtAuthGuard, DriverGuard)
+  @Get('mine')
+  findMyVehicles(@Req() request: AuthenticatedRequest) {
+    return this.vehicleService.findMine(request.user.userId);
+  }
 
   @ApiOperation({
     summary: 'Create a Vehicle',

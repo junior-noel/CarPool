@@ -1,30 +1,61 @@
-import { IsInt, IsNotEmpty, IsString,  Max, Min } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+
+// Remove surrounding whitespace from text values; leave other types for validation to reject.
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+
+// Plates are stored uppercase with single spaces so "lt 123  aa" and "LT 123 AA" are the same plate.
+const normalizePlate = ({ value }: { value: unknown }) =>
+  typeof value === 'string'
+    ? value.trim().replace(/\s+/g, ' ').toUpperCase()
+    : value;
 
 export class CreateVehicleDto {
-    @IsString()
-    @IsNotEmpty()
-    make: string;
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  make: string;
 
-    @IsString()
-    @IsNotEmpty()
-    model: string;
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  model: string;
 
-    @IsString()
-    @IsNotEmpty()
-    color: string
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(30)
+  color: string;
 
-    @IsInt()
-    @IsNotEmpty()
-    @Min(1900)
-    @Max(2100)
-    year: number;
+  @IsInt()
+  @Min(1900)
+  @Max(2100)
+  year: number;
 
-    @IsString()
-    @IsNotEmpty()
-    licensePlate: string;
+  @Transform(normalizePlate)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(20)
+  @Matches(/^[A-Z0-9][A-Z0-9 -]*$/, {
+    message:
+      'licensePlate may contain only letters, numbers, spaces and hyphens',
+  })
+  licensePlate: string;
 
-    @IsInt()
-    @Min(1)
-    @Max(50)
-    seats: number;
+  // Passenger seats, not counting the driver.
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  seats: number;
 }

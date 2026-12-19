@@ -21,6 +21,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 // Dashboard pages
 import Dashboard from './pages/dashboard/Dashboard'
 
+import Vehicles from './pages/dashboard/Vehicles'
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -41,6 +43,7 @@ export default function App() {
     <Route element={<ProtectedRoute />}>
       <Route element={<DashboardLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard/vehicles" element={<Vehicles />} />
       </Route>
     </Route>
   </Routes>
