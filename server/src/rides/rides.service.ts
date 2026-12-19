@@ -78,6 +78,27 @@ export interface SearchRideItem {
   totalPages: number;
 }
 
+ export interface MyRide {
+   id: string;
+   origin: string;
+   destination: string;
+   departureDate: string;
+   departureTime: string;
+   pricePerSeat: number;
+   availableSeats: number;
+   totalSeats: number;
+   status: RideStatus;
+   vehicle: {
+     id: string;
+     make: string;
+     model: string;
+     color: string;
+     licensePlate: string;
+     seats: number;
+   };
+   createdAt: Date;
+ }
+
 @Injectable()
 export class RidesService {
   constructor(
@@ -239,6 +260,39 @@ export class RidesService {
       limit,
       totalPages: Math.ceil(total / limit),
     };
+  }
+
+  async findMine(driverId: string): Promise<MyRide[]> {
+    const rides = await this.rideRepository.find({
+      where: { driver: { id: driverId } },
+      relations: { vehicle: true },
+      order: { departureDate: 'DESC', departureTime: 'DESC', id: 'ASC' },
+      take: 200,
+    });
+
+    return rides.map((ride) => ({
+      id: ride.id,
+      origin: ride.origin,
+      destination: ride.destination,
+      departureDate:
+        typeof ride.departureDate === 'string'
+          ? ride.departureDate
+          : ride.departureDate.toISOString().slice(0, 10),
+      departureTime: ride.departureTime,
+      pricePerSeat: Number(ride.seatPerPrice),
+      availableSeats: ride.availableSeat,
+      totalSeats: ride.totalSeat,
+      status: ride.status,
+      vehicle: {
+        id: ride.vehicle.id,
+        make: ride.vehicle.make,
+        model: ride.vehicle.model,
+        color: ride.vehicle.color,
+        licensePlate: ride.vehicle.licensePlate,
+        seats: ride.vehicle.seats,
+      },
+      createdAt: ride.createdAt,
+    }));
   }
 
   async create(userId: string, createRideDto: CreateRideDto): Promise<any> {

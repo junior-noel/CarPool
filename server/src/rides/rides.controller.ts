@@ -119,6 +119,19 @@ export class RidesController {
   }
 
   @ApiOperation({
+    summary: 'List my rides',
+    description:
+      'Returns the authenticated driver\'s own rides with a vehicle summary, latest departure first (up to 200).',
+  })
+  @ApiOkResponse({ description: 'The driver\'s rides' })
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard, DriverGuard)
+  @Get('mine')
+  findMyRides(@Req() request: AuthenticatedRequest) {
+    return this.ridesService.findMine(request.user.userId);
+  }
+
+  @ApiOperation({
     summary: 'create a ride',
     description:
       'Allows approved driver to create a ride for a specific vehicle',

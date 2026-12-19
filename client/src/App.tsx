@@ -22,6 +22,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Dashboard from './pages/dashboard/Dashboard'
 
 import Vehicles from './pages/dashboard/Vehicles'
+import MyRides from './pages/dashboard/MyRides'
 
 export default function App() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
       <Route element={<DashboardLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard/vehicles" element={<Vehicles />} />
+            <Route path="/dashboard/my-rides" element={<MyRides/>} />
       </Route>
     </Route>
   </Routes>

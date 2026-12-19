@@ -1,9 +1,14 @@
 
-import { CheckCircle2, MoveRight } from 'lucide-react'
+import {
+  CheckCircle2,
+  MoveRight,
+  ShieldCheck,
+  Users,
+  MapPin,
+} from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
-import HeroIllustration from '../components/home/HeroIllustration'
 import HowItWorks from '../components/HowItWorks'
 import WhyChooseCarPool from '../components/WhyChooseCarPool'
 import RideSearchForm from '../components/RideSearchForm'
@@ -14,145 +19,209 @@ import {
 } from '../utils/rideSearchParams'
 
 const highlights = [
-  'Find journeys that match your plans',
-  'Share travel costs with fellow passengers',
-  'Connect with people heading your way',
+  {
+    icon: Users,
+    title: 'Connect',
+    description: 'Meet fellow travellers.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Travel confidently',
+    description: 'Plan your journey with confidence.',
+  },
+  {
+    icon: MapPin,
+    title: 'Find your route',
+    description: 'Explore matching journeys.',
+  },
 ]
 
 export default function Home() {
   const [searchParams] = useSearchParams()
+
   const showResults = hasRideSearch(parseRideSearchParams(searchParams))
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
   const revealRequested = useRef(false)
 
-  // A submit only flags the request; the effect below runs once the URL change
-  // has rendered, so the results section is guaranteed to exist.
+  // Wait for the URL to update and the results summary to render
+  // before scrolling the visitor to the search results.
   function revealResults() {
     revealRequested.current = true
   }
 
   useEffect(() => {
     if (!revealRequested.current || !showResults) return
+
     revealRequested.current = false
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
 
     document.getElementById('ride-results')?.scrollIntoView({
       behavior: reduceMotion ? 'auto' : 'smooth',
       block: 'start',
     })
+
     resultsHeadingRef.current?.focus({ preventScroll: true })
   }, [searchParams, showResults])
 
   return (
-    <div className="ambient-background overflow-hidden">
-      <section className="relative mx-auto grid min-h-[calc(100svh-5rem)] max-w-[1600px] items-center gap-9 px-4 py-9 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-2 lg:gap-8 lg:px-12 lg:py-10">
-        {/* Decorative background glow; hidden from assistive technology. */}
+    <main className="ambient-background overflow-hidden">
+
+      {/* HERO SECTION */}
+      <section
+        className="relative isolate overflow-hidden bg-neutral-950 bg-cover bg-center bg-no-repeat bg-fixed"
+        style={{ backgroundImage: "url('/images/highway.jpg')" }}
+      >
+
+        {/* Dark overlays maintain readable text on the image. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-40 top-10 size-80 rounded-full bg-primary/10 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-40 bottom-0 size-96 rounded-full bg-accent/10 blur-3xl"
+          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-neutral-950 via-neutral-950/85 to-neutral-950/45"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-2xl animate-fade-up">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-2 text-xs font-bold text-primary sm:mb-6 sm:text-sm">
-            <span className="size-2 rounded-full bg-primary" />
-            A smarter way to share your journey
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-neutral-950 via-transparent to-neutral-950/30"
+        />
+
+        {/* Ambient brand lighting */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 top-20 -z-10 size-96 rounded-full bg-primary/15 blur-[120px]"
+        />
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-40 bottom-0 -z-10 size-96 rounded-full bg-accent/10 blur-[120px]"
+        />
+
+        <div className="relative mx-auto grid w-full max-w-[1600px] grid-cols-1 items-start gap-y-8 px-4 py-10 sm:gap-y-10 sm:px-6 sm:py-14 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-14 lg:gap-y-8 lg:px-12 lg:py-14">
+
+          {/* 1. INTRODUCTION */}
+          <div className="w-full max-w-2xl animate-fade-up lg:col-start-1 lg:row-start-1">
+
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 backdrop-blur-md sm:mb-6 sm:text-sm">
+              <span className="size-2 rounded-full bg-primary" />
+              Discover a better way to travel
+            </div>
+
+            <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.12] tracking-[-0.045em] text-white sm:text-5xl md:text-6xl xl:text-[4.25rem]">
+              Every journey
+              <span className="block">
+                is better{' '}
+                <span className="text-primary">together.</span>
+              </span>
+            </h1>
+
+            <p className="mt-5 max-w-xl text-sm leading-7 text-white/75 sm:mt-6 sm:text-base sm:leading-8 lg:text-lg">
+              Discover people travelling your way, share the journey,
+              and make every trip more connected. Your next journey
+              starts with RideLink.
+            </p>
           </div>
 
-         
-{/* Main headline with a two-line layout and gradient underline. */}
-<h1 className="text-4xl font-extrabold leading-[1.12] tracking-[-0.045em] text-foreground sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.25rem]">
-  <span className="block whitespace-nowrap">Your journey is</span>
+          {/* 2. SEARCH FORM
+              Its top edge now aligns with the introduction badge.
+              On mobile, it remains directly below the introduction. */}
+          <div className="w-full animate-fade-up [animation-delay:100ms] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-end lg:pl-2">
 
-  <span className="relative inline-block">
-    <span className="text-primary">better</span>
-    <span className="text-accent"> together</span>
+            <div className="mx-auto w-full max-w-xl rounded-3xl border border-white/20 bg-background/95 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-6 lg:p-7">
 
-    {/* Decorative underline blends the brand's primary and accent colours. */}
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 250 12"
-      className="absolute -bottom-3 left-0 w-full"
-      fill="none"
-    >
-      <defs>
-        <linearGradient
-          id="headline-underline-gradient"
-          x1="0"
-          y1="0"
-          x2="250"
-          y2="0"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="var(--primary)" />
-          <stop offset="55%" stopColor="var(--accent)" />
-          <stop offset="100%" stopColor="var(--accent)" />
-        </linearGradient>
-      </defs>
+              <div className="mb-5 sm:mb-6">
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
+                  <MapPin size={14} aria-hidden="true" />
+                  FIND YOUR NEXT JOURNEY
+                </div>
 
-      <path
-        d="M3 8C61 1 173 1 247 7"
-        stroke="url(#headline-underline-gradient)"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
-  </span>
-</h1>
+                <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl lg:text-3xl">
+                  Where are you going?
+                </h2>
 
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  Search available rides and find a journey that works
+                  for you.
+                </p>
+              </div>
 
-          <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:mt-7 sm:text-lg sm:leading-8">
-            Find people heading your way, share the ride, and make every trip
-            more connected. With CarPool, getting there can be better together.
-          </p>
+              <RideSearchForm onSearch={revealResults} />
 
-          <RideSearchForm onSearch={revealResults} />
+              {showResults && (
+                <div className="mt-5 border-t border-border pt-5">
+                  <RideSearchSummary ref={resultsHeadingRef} />
+                </div>
+              )}
 
-          <div className="mt-4">
+              <div className="mt-5 flex items-start gap-2.5 border-t border-border pt-4">
+                <CheckCircle2
+                  size={17}
+                  className="mt-0.5 shrink-0 text-success"
+                  aria-hidden="true"
+                />
+
+                <p className="text-xs leading-5 text-muted">
+                  Find available journeys, compare your options, and
+                  plan your next trip with ease.
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-3 text-center text-xs text-white/60">
+              Every journey, better together.
+            </p>
+          </div>
+
+          {/* 3. DRIVER CALL TO ACTION */}
+          <div className="lg:col-start-1 lg:row-start-2">
             <Link
               to="/register"
-              className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+              className="group inline-flex min-h-12 items-center gap-3 rounded-xl bg-white px-6 py-3 text-sm font-bold text-neutral-950 shadow-xl transition-all duration-200 hover:-translate-y-1 hover:bg-primary hover:text-white"
             >
-              Offering a ride? Become a driver
+              Become a driver
               <MoveRight
-                size={16}
+                size={18}
                 className="transition-transform duration-200 group-hover:translate-x-1"
               />
             </Link>
           </div>
 
-          <ul className="mt-7 grid gap-2.5 sm:grid-cols-2 sm:gap-3">
-            {highlights.map((highlight) => (
-              <li
-                key={highlight}
-                className="flex items-start gap-2.5 text-sm leading-6 text-muted"
-              >
-                <CheckCircle2
-                  size={18}
-                  className="mt-0.5 shrink-0 text-success"
-                  aria-hidden="true"
-                />
-                {highlight}
-              </li>
-            ))}
-          </ul>
+          {/* 4. FULL-WIDTH BENEFITS */}
+          <div className="border-t border-white/15 pt-6 lg:col-span-2 lg:col-start-1 lg:row-start-3 lg:pt-8">
 
-        </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6 lg:gap-10">
 
-        <div className="relative z-10 w-full animate-fade-up [animation-delay:180ms]">
-          <HeroIllustration />
+              {highlights.map(({ icon: Icon, title, description }) => (
+                <div
+                  key={title}
+                  className="flex items-center gap-4"
+                >
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-primary backdrop-blur-sm sm:size-12">
+                    <Icon size={21} aria-hidden="true" />
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-semibold leading-6 text-white sm:text-base">
+                      {title}
+                    </h3>
+
+                    <p className="mt-0.5 text-xs leading-5 text-white/65 sm:text-sm">
+                      {description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+
+            </div>
+          </div>
+
         </div>
       </section>
 
-      {showResults && <RideSearchSummary ref={resultsHeadingRef} />}
+      {/* EXISTING HOMEPAGE SECTIONS */}
+      <HowItWorks />
+      <WhyChooseCarPool />
 
-        <HowItWorks />
-        <WhyChooseCarPool />
-
-    </div>
+    </main>
   )
 }
